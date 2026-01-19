@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S&P 500 Historical Performance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 550px;
+            width: 100%;
+        }
+        .glass-morphism {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-6xl w-full glass-morphism rounded-3xl shadow-2xl p-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-white tracking-tight">S&P 500: Historical Performance</h1>
+                <p class="text-slate-400">Comprehensive index evolution (1928 – 2026)</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                    <button id="btnLinear" class="px-4 py-2 text-xs font-bold rounded-lg transition-all bg-indigo-600 text-white shadow-lg">LINEAR</button>
+                    <button id="btnLog" class="px-4 py-2 text-xs font-bold rounded-lg transition-all text-slate-400 hover:text-white">LOG</button>
+                </div>
+                <button id="downloadBtn" class="inline-flex items-center px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Download PNG
+                </button>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-container">
+            <canvas id="sp500Chart"></canvas>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-700 pt-8">
+            <div class="text-center p-2">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Current Price (Est.)</p>
+                <p class="text-2xl font-bold text-emerald-400">~6,020.00</p>
+                <p class="text-[10px] text-slate-400 mt-1">Updated Jan 2026</p>
+            </div>
+            <div class="text-center p-2 border-l border-slate-800">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Market Hours (EST)</p>
+                <p class="text-2xl font-bold text-white">09:30 - 16:00</p>
+                <p class="text-[10px] text-slate-400 mt-1">Mon - Fri (Excl. Holidays)</p>
+            </div>
+            <div class="text-center p-2 border-l border-slate-800">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Avg. Annual Return</p>
+                <p class="text-2xl font-bold text-white">~10.2%</p>
+                <p class="text-[10px] text-slate-400 mt-1">Historical Compound</p>
+            </div>
+            <div class="text-center p-2 border-l border-slate-800">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Market Status</p>
+                <div class="inline-flex items-center px-3 py-1 bg-emerald-500/10 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20 mt-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+                    BULL MARKET
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const ctx = document.getElementById('sp500Chart').getContext('2d');
+            
+            // Expanded and More Detailed Historical Data (Annual and specific crisis points)
+            const dataRaw = [
+                { x: 1928, y: 17.76 }, { x: 1929, y: 21.45 }, { x: 1932, y: 4.40 }, 
+                { x: 1937, y: 15.42 }, { x: 1940, y: 10.58 }, { x: 1945, y: 17.36 }, 
+                { x: 1950, y: 20.41 }, { x: 1954, y: 35.98 }, { x: 1957, y: 40.00 },
+                { x: 1960, y: 58.11 }, { x: 1965, y: 92.43 }, { x: 1970, y: 92.15 }, 
+                { x: 1974, y: 68.56 }, { x: 1980, y: 135.76 }, { x: 1982, y: 140.64 },
+                { x: 1985, y: 211.28 }, { x: 1987, y: 247.08 }, { x: 1990, y: 330.22 },
+                { x: 1992, y: 435.71 }, { x: 1994, y: 459.27 }, { x: 1996, y: 740.74 },
+                { x: 1998, y: 1229.23 }, { x: 1999, y: 1469.25 }, { x: 2000, y: 1320.28 },
+                { x: 2002, y: 879.82 }, { x: 2005, y: 1248.29 }, { x: 2007, y: 1468.36 },
+                { x: 2009, y: 1115.10 }, { x: 2011, y: 1257.64 }, { x: 2013, y: 1848.36 },
+                { x: 2015, y: 2043.94 }, { x: 2017, y: 2673.61 }, { x: 2018, y: 2506.85 },
+                { x: 2019, y: 3230.78 }, { x: 2020, y: 3756.07 }, { x: 2021, y: 4766.18 },
+                { x: 2022, y: 3839.50 }, { x: 2023, y: 4769.83 }, { x: 2024, y: 5767.37 },
+                { x: 2025, y: 6020.00 }
+            ];
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 500);
+            gradient.addColorStop(0, 'rgba(79, 70, 229, 0.4)');
+            gradient.addColorStop(1, 'rgba(79, 70, 229, 0)');
+
+            const config = {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'S&P 500 Index Points',
+                        data: dataRaw,
+                        fill: true,
+                        backgroundColor: gradient,
+                        borderColor: '#6366f1',
+                        borderWidth: 3,
+                        pointRadius: 0,
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#6366f1',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 3,
+                        tension: 0.2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            padding: 16,
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            cornerRadius: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Index: ${context.parsed.y.toLocaleString(undefined, {minimumFractionDigits: 2})} pts`;
+                                },
+                                title: function(context) {
+                                    return `Year: ${context[0].parsed.x}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            grid: { color: 'rgba(255, 255, 255, 0.03)', drawBorder: false },
+                            ticks: { 
+                                color: '#64748b',
+                                callback: value => value.toLocaleString(),
+                                font: { size: 11 }
+                            }
+                        },
+                        x: {
+                            type: 'linear',
+                            grid: { display: false },
+                            ticks: { 
+                                color: '#64748b',
+                                stepSize: 10,
+                                callback: value => value,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            };
+
+            let sp500Chart = new Chart(ctx, config);
+
+            // Scale Toggles
+            const btnLinear = document.getElementById('btnLinear');
+            const btnLog = document.getElementById('btnLog');
+
+            function setScale(isLog) {
+                sp500Chart.options.scales.y.type = isLog ? 'logarithmic' : 'linear';
+                sp500Chart.update();
+                
+                if (isLog) {
+                    btnLog.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+                    btnLog.classList.remove('text-slate-400');
+                    btnLinear.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
+                    btnLinear.classList.add('text-slate-400');
+                } else {
+                    btnLinear.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+                    btnLinear.classList.remove('text-slate-400');
+                    btnLog.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
+                    btnLog.classList.add('text-slate-400');
+                }
+            }
+
+            btnLinear.addEventListener('click', () => setScale(false));
+            btnLog.addEventListener('click', () => setScale(true));
+
+            // Download
+            document.getElementById('downloadBtn').addEventListener('click', function() {
+                const canvas = document.getElementById('sp500Chart');
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                tempCtx.fillStyle = "#0f172a";
+                tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                tempCtx.drawImage(canvas, 0, 0);
+                
+                const link = document.createElement('a');
+                link.download = 'sp500-historical-detailed.png';
+                link.href = tempCanvas.toDataURL('image/png');
+                link.click();
+            });
+        };
+    </script>
+</body>
+</html>
